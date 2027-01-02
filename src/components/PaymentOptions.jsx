@@ -1,0 +1,5 @@
+﻿import { ShieldCheck } from 'lucide-react'
+
+export function PaymentOptions({ value, onChange, error }) {
+  return <section className="checkout-card payment-card"><p className="eyebrow">02 / Payment</p><h2>Payment method</h2><label className={`payment-choice${value === 'cod' ? ' selected' : ''}`}><input type="radio" name="payment" value="cod" checked={value === 'cod'} onChange={() => onChange('cod')} /> <span className="payment-copy"><strong>Cash on Delivery</strong><small>Available for simulated checkout</small></span></label><label className={`payment-choice${value === 'online' ? ' selected' : ''}`}><input type="radio" name="payment" value="online" checked={value === 'online'} onChange={() => onChange('online')} /> <span className="payment-copy"><strong>Online Payment</strong><small>Coming soon</small></span></label><p className="payment-placeholder"><ShieldCheck size={15} /> No payment credentials are collected. Online payment is not available in this demo.</p>{error && <p className="field-error" role="alert">{error}</p>}</section>
+}
