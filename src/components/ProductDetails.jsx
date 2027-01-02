@@ -78,3 +78,5 @@ export function ProductDetails({ product, onBack, onAddToCart }) {
     </section>
   )
 }
+
+
