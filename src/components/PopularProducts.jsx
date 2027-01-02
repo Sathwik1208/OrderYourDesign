@@ -1,5 +1,4 @@
-﻿import { useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+﻿import { ArrowUpRight } from 'lucide-react'
 import { popularProducts } from '../data/popularProducts.js'
 
 function PopularProductCard({ product, onCustomize }) {
@@ -12,9 +11,9 @@ function PopularProductCard({ product, onCustomize }) {
       <div className="popular-card-details">
         <div className="popular-card-heading">
           <h3>{product.name}</h3>
-          <p>Starting at <strong>{product.price}</strong></p>
+          <p>Starting at <strong>₹{product.price}</strong></p>
         </div>
-        <button className="popular-customize" type="button" onClick={() => onCustomize(product.name)}>
+        <button className="popular-customize" type="button" onClick={() => onCustomize(product)}>
           Customize <ArrowUpRight size={15} />
         </button>
       </div>
@@ -22,9 +21,7 @@ function PopularProductCard({ product, onCustomize }) {
   )
 }
 
-export function PopularProducts() {
-  const [selectedProduct, setSelectedProduct] = useState('')
-
+export function PopularProducts({ onCustomize }) {
   return (
     <section className="popular-section" id="popular" aria-labelledby="popular-title">
       <div className="section-inner">
@@ -37,12 +34,9 @@ export function PopularProducts() {
         </div>
         <div className="popular-grid">
           {popularProducts.map((product) => (
-            <PopularProductCard key={product.name} product={product} onCustomize={setSelectedProduct} />
+            <PopularProductCard key={product.slug} product={product} onCustomize={onCustomize} />
           ))}
         </div>
-        <p className="customize-feedback" role="status" aria-live="polite">
-          {selectedProduct ? `Customization for ${selectedProduct} is coming soon.` : ''}
-        </p>
       </div>
     </section>
   )
