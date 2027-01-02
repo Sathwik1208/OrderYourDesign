@@ -97,15 +97,15 @@ export function CartProvider({ children }) {
     } catch { setStorageNotice('The item could not be removed from saved cart data. Please try again.') }
   }
 
-  function clearCart() {
+  function clearCart({ preserveCustomizationImages = false } = {}) {
     const ids = imageIds(cart)
     try {
       window.localStorage.setItem(STORAGE_KEY, '[]')
       setCart([])
-      ids.forEach((imageId) => deleteCustomizationImage(imageId).catch(() => setStorageNotice('Cart cleared, but an unused design image could not be cleaned up.')))
+      if (!preserveCustomizationImages) ids.forEach((imageId) => deleteCustomizationImage(imageId).catch(() => setStorageNotice('Cart cleared, but an unused design image could not be cleaned up.')))
     } catch { setStorageNotice('The cart could not be cleared in this browser. Please try again.') }
   }
-
   const value = { cart, cartCount: cart.reduce((sum, item) => sum + item.quantity, 0), subtotal: cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0), drawerOpen, setDrawerOpen, storageNotice, addItem, updateQuantity, removeItem, clearCart }
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }
+

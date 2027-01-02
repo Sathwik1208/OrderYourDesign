@@ -12,14 +12,19 @@ import { OrderConfirmation } from './components/OrderConfirmation.jsx'
 import { MiniCartDrawer } from './components/MiniCartDrawer.jsx'
 import { popularProducts } from './data/popularProducts.js'
 import { useCart } from './context/useCart.js'
+import { isValidSimulatedOrder, markSimulatedOrderCartCleared, readSimulatedOrder, saveSimulatedOrder } from './services/simulatedOrderStore.js'
 import './App.css'
 
 export default function App() {
   const [path, setPath] = useState(window.location.pathname)
-  const [pendingOrder, setPendingOrder] = useState(() => window.history.state?.order || null)
+  const [pendingOrder, setPendingOrder] = useState(() => {
+    const navigationOrder = window.history.state?.order
+    const storedOrder = readSimulatedOrder()
+    if (isValidSimulatedOrder(navigationOrder) && storedOrder?.reference === navigationOrder.reference) return storedOrder
+    return isValidSimulatedOrder(navigationOrder) ? navigationOrder : storedOrder
+  })
   const orderStarted = useRef(false)
   const [addressDraft, setAddressDraft] = useState({})
-  const confirmedReference = useRef('')
   const { cart, subtotal, addItem, clearCart, setDrawerOpen } = useCart()
 
   useEffect(() => {
@@ -37,17 +42,28 @@ export default function App() {
   }
 
   function placeOrder(delivery) {
-    if (!cart.length || delivery.payment !== 'cod' || pendingOrder || orderStarted.current) return
+    if (!cart.length || delivery.payment !== 'cod' || pendingOrder || orderStarted.current) return { ok: false, message: 'The simulated order could not be started. Please review your cart and try again.' }
     orderStarted.current = true
     const reference = `OYD-${window.crypto?.randomUUID?.().slice(0, 8).toUpperCase() || Math.random().toString(36).slice(2, 10).toUpperCase()}`
-    const order = { ...delivery, reference, items: cart.map((item) => ({ ...item })), subtotal, shipping: 0, discount: 0, total: subtotal }
-    setPendingOrder(order)
-    navigate('/order-confirmation', { order })
+    const order = { ...delivery, reference, items: cart.map((item) => ({ ...item })), subtotal, shipping: 0, discount: 0, total: subtotal, createdAt: new Date().toISOString(), cartClearedAt: '' }
+    try {
+      saveSimulatedOrder(order)
+      setPendingOrder(order)
+      navigate('/order-confirmation', { order })
+      return { ok: true }
+    } catch (error) {
+      orderStarted.current = false
+      return { ok: false, message: error instanceof Error ? `Confirmation could not be saved: ${error.message}` : 'Confirmation could not be saved. Your cart is unchanged.' }
+    }
   }
+
   function confirmOrder(reference) {
-    if (confirmedReference.current === reference) return
-    confirmedReference.current = reference
-    clearCart()
+    if (!pendingOrder || pendingOrder.reference !== reference || pendingOrder.cartClearedAt) return
+    try {
+      const markedOrder = markSimulatedOrderCartCleared(pendingOrder)
+      setPendingOrder(markedOrder)
+      clearCart({ preserveCustomizationImages: true })
+    } catch { /* keep cart intact if confirmation state cannot be saved */ }
   }
 
   const productSlug = path.match(/^\/products\/([^/]+)\/?$/)?.[1]
@@ -59,10 +75,11 @@ export default function App() {
   else if (productSlug) content = <main className="details-page"><div className="details-inner"><h1>Product customization is not available yet.</h1><button className="back-to-shop" type="button" onClick={() => navigate('/')}>Return to shop</button></div></main>
   else if (page === '/cart') content = <CartPage navigate={navigate} />
   else if (page === '/checkout') content = cart.length ? <CheckoutPage navigate={navigate} onPlaceOrder={placeOrder} addressDraft={addressDraft} onAddressDraftChange={setAddressDraft} /> : <CartPage navigate={navigate} />
-  else if (page === '/order-confirmation') content = pendingOrder ? <OrderConfirmation order={pendingOrder} onDone={() => navigate('/')} onConfirmed={confirmOrder} /> : <CartPage navigate={navigate} />
-  else content = <main><Hero /><CategoryShowcase /><PopularProducts onCustomize={(item) => item.sizes && navigate(`/products/${item.slug}`)} /><ProductShowcase /></main>
+  else if (page === '/order-confirmation') {
+    const order = isValidSimulatedOrder(pendingOrder) ? pendingOrder : readSimulatedOrder()
+    content = order ? <OrderConfirmation order={order} onDone={() => navigate('/')} onConfirmed={confirmOrder} /> : <OrderConfirmation order={null} onDone={() => navigate('/')} />
+  } else content = <main><Hero /><CategoryShowcase /><PopularProducts onCustomize={(item) => item.sizes && navigate(`/products/${item.slug}`)} /><ProductShowcase /></main>
 
   return <><Navbar navigate={navigate} />{content}<Footer /><MiniCartDrawer navigate={navigate} /></>
 }
-
 

@@ -321,4 +321,4 @@
 .confirmation-total { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; }
 .confirmation-total strong { font-size: 14px; }
 @media (max-width: 900px) { .checkout-columns { grid-template-columns: minmax(0, 1fr) minmax(290px, .8fr); gap: 16px; } }
-@media (max-width: 680px) { .checkout-columns { grid-template-columns: 1fr; } .checkout-right { position: static; } .commerce-heading > span { max-width: 120px; text-align: right; line-height: 1.5; } .order-confirmation { margin: 16px auto; } }
+@media (max-width: 680px) { .checkout-columns { grid-template-columns: 1fr; } .checkout-right { position: static; } .commerce-heading > span { max-width: 120px; text-align: right; line-height: 1.5; } .order-confirmation { margin: 16px auto; } }.confirmation-item .cart-thumbnail { width: 44px; height: 50px; }
