@@ -10,6 +10,10 @@ import { PopularProducts } from './components/PopularProducts.jsx'
 import { ProductDetails } from './components/ProductDetails.jsx'
 import { OrderConfirmation } from './components/OrderConfirmation.jsx'
 import { MiniCartDrawer } from './components/MiniCartDrawer.jsx'
+import { MyOrdersPage } from './components/MyOrdersPage.jsx'
+import { OrderDetailsPage } from './components/OrderDetailsPage.jsx'
+import { AdminOrdersPage } from './components/AdminOrdersPage.jsx'
+import { getOrder } from './services/simulatedOrderStore.js'
 import { popularProducts } from './data/popularProducts.js'
 import { useCart } from './context/useCart.js'
 import { isValidSimulatedOrder, markSimulatedOrderCartCleared, readSimulatedOrder, saveSimulatedOrder } from './services/simulatedOrderStore.js'
@@ -42,7 +46,7 @@ export default function App() {
   }
 
   function placeOrder(delivery) {
-    if (!cart.length || delivery.payment !== 'cod' || pendingOrder || orderStarted.current) return { ok: false, message: 'The simulated order could not be started. Please review your cart and try again.' }
+    if (!cart.length || delivery.payment !== 'cod' || orderStarted.current) return { ok: false, message: 'The simulated order could not be started. Please review your cart and try again.' }
     orderStarted.current = true
     const reference = `OYD-${window.crypto?.randomUUID?.().slice(0, 8).toUpperCase() || Math.random().toString(36).slice(2, 10).toUpperCase()}`
     const order = { ...delivery, reference, items: cart.map((item) => ({ ...item })), subtotal, shipping: 0, discount: 0, total: subtotal, createdAt: new Date().toISOString(), cartClearedAt: '' }
@@ -63,10 +67,12 @@ export default function App() {
       const markedOrder = markSimulatedOrderCartCleared(pendingOrder)
       setPendingOrder(markedOrder)
       clearCart({ preserveCustomizationImages: true })
+      orderStarted.current = false
     } catch { /* keep cart intact if confirmation state cannot be saved */ }
   }
 
   const productSlug = path.match(/^\/products\/([^/]+)\/?$/)?.[1]
+  const orderId = path.match(/^\/my-orders\/([^/]+)\/?$/)?.[1]
   const product = popularProducts.find((item) => item.slug === productSlug && item.sizes && item.colours)
   const page = path.replace(/\/$/, '') || '/'
   let content
@@ -74,6 +80,9 @@ export default function App() {
   if (product) content = <ProductDetails product={product} onBack={() => window.history.state?.from ? window.history.back() : navigate('/')} onAddToCart={addItem} />
   else if (productSlug) content = <main className="details-page"><div className="details-inner"><h1>Product customization is not available yet.</h1><button className="back-to-shop" type="button" onClick={() => navigate('/')}>Return to shop</button></div></main>
   else if (page === '/cart') content = <CartPage navigate={navigate} />
+  else if (page === '/my-orders') content = <MyOrdersPage navigate={navigate} />
+  else if (orderId) content = <OrderDetailsPage order={getOrder(decodeURIComponent(orderId))} navigate={navigate} />
+  else if (page === '/admin/orders') content = <AdminOrdersPage navigate={navigate} />
   else if (page === '/checkout') content = cart.length ? <CheckoutPage navigate={navigate} onPlaceOrder={placeOrder} addressDraft={addressDraft} onAddressDraftChange={setAddressDraft} /> : <CartPage navigate={navigate} />
   else if (page === '/order-confirmation') {
     const order = isValidSimulatedOrder(pendingOrder) ? pendingOrder : readSimulatedOrder()
@@ -82,4 +91,3 @@ export default function App() {
 
   return <><Navbar navigate={navigate} />{content}<Footer /><MiniCartDrawer navigate={navigate} /></>
 }
-

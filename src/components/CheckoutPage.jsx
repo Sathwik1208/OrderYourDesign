@@ -41,7 +41,11 @@ export function CheckoutPage({ navigate, onPlaceOrder, addressDraft, onAddressDr
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
     setBusy(true)
-    onPlaceOrder({ ...values, payment })
+    const result = onPlaceOrder({ ...values, payment })
+    if (!result?.ok) {
+      setBusy(false)
+      setErrors((current) => ({ ...current, order: result?.message || 'The simulated order could not be saved. Please try again.' }))
+    }
   }
 
   if (!cart.length) return <main className="commerce-page"><div className="empty-cart"><h1>Your cart is empty.</h1><button className="button-dark" type="button" onClick={() => navigate('/')}>Continue shopping <ArrowRight size={15} /></button></div></main>
