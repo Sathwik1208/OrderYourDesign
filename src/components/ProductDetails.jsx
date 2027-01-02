@@ -4,6 +4,7 @@ import { AddToCart } from './AddToCart.jsx'
 import { CustomizationEditor } from './CustomizationEditor.jsx'
 import { ProductOptions } from './ProductOptions.jsx'
 import { ProductPreview } from './ProductPreview.jsx'
+import { saveCustomizationImage } from '../services/customizationImageStore.js'
 
 const defaultPosition = { x: 50, y: 47 }
 const defaultTextPosition = { x: 50, y: 61 }
@@ -13,6 +14,8 @@ export function ProductDetails({ product, onBack, onAddToCart }) {
   const [colour, setColour] = useState('White')
   const [quantity, setQuantity] = useState(1)
   const [image, setImage] = useState('')
+  const [storedImageId, setStoredImageId] = useState('')
+  const [saving, setSaving] = useState(false)
   const [imagePosition, setImagePosition] = useState(defaultPosition)
   const [imageScale, setImageScale] = useState(34)
   const [text, setText] = useState('')
@@ -34,26 +37,40 @@ export function ProductDetails({ product, onBack, onAddToCart }) {
 
   function clearCustomization() {
     setImage('')
+    setStoredImageId('')
     setText('')
     resetDesign()
   }
 
-  function addItem() {
+  async function addItem() {
     const nextErrors = {}
     if (!size) nextErrors.size = 'Please select a size.'
     if (!colour) nextErrors.colour = 'Please select a colour.'
     if (Object.keys(nextErrors).length) { setErrors(nextErrors); setNotice(''); return }
+    setSaving(true)
+    let imageId = storedImageId
+    try {
+      if (image) imageId = await saveCustomizationImage(image, storedImageId)
+    } catch (error) {
+      setSaving(false)
+      setErrors({ general: error instanceof Error ? `Your design could not be stored: ${error.message}` : 'Your design could not be stored in this browser. Please try again.' })
+      setNotice('')
+      return
+    }
+    if (imageId !== storedImageId) setStoredImageId(imageId || '')
     const item = {
       productId: product.slug,
+      productImage: product.image,
       name: product.name,
       unitPrice: product.price,
       size,
       colour,
       quantity,
-      customization: { image, imagePosition, imageScale, text, textPosition, fontSize, textColor, fontFamily },
+      customization: { imageId: imageId || '', imagePosition, imageScale, text, textPosition, fontSize, textColor, fontFamily },
       addedAt: new Date().toISOString(),
     }
     const result = onAddToCart(item)
+    setSaving(false)
     setErrors(result.ok ? {} : { general: result.message })
     setNotice(result.ok ? `${product.name} added to your cart.` : '')
   }
@@ -67,16 +84,14 @@ export function ProductDetails({ product, onBack, onAddToCart }) {
           <div className="details-panel">
             <div className="eyebrow"><span className="eyebrow-dot" /> Made for your design</div>
             <h1 id="product-title">{product.name}</h1>
-            <p className="details-price">Starting at <strong>₹{product.price}</strong></p>
+            <p className="details-price">Starting at <strong>{new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(product.price)}</strong></p>
             <p className="details-description">{product.description}</p>
             <ProductOptions product={product} size={size} colour={colour} quantity={quantity} onSizeChange={(value) => { setSize(value); setErrors((current) => ({ ...current, size: '' })) }} onColourChange={setColour} onQuantityChange={setQuantity} errors={errors} />
-            <CustomizationEditor image={image} onImageChange={setImage} imageScale={imageScale} onImageScaleChange={setImageScale} text={text} onTextChange={setText} fontSize={fontSize} onFontSizeChange={setFontSize} textColor={textColor} onTextColorChange={setTextColor} fontFamily={fontFamily} onFontFamilyChange={setFontFamily} />
-            <AddToCart onAdd={addItem} errors={errors} notice={notice} />
+            <CustomizationEditor image={image} onImageChange={(nextImage) => { setImage(nextImage); setStoredImageId('') }} imageScale={imageScale} onImageScaleChange={setImageScale} text={text} onTextChange={setText} fontSize={fontSize} onFontSizeChange={setFontSize} textColor={textColor} onTextColorChange={setTextColor} fontFamily={fontFamily} onFontFamilyChange={setFontFamily} />
+            <AddToCart onAdd={addItem} errors={errors} notice={notice} saving={saving} />
           </div>
         </div>
       </div>
     </section>
   )
 }
-
-

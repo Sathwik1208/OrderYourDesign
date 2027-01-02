@@ -1,7 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, Trash2 } from 'lucide-react'
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg']
 
 export function CustomizationEditor({ image, onImageChange, imageScale, onImageScaleChange, text, onTextChange, fontSize, onFontSizeChange, textColor, onTextColorChange, fontFamily, onFontFamilyChange }) {
@@ -21,7 +21,7 @@ export function CustomizationEditor({ image, onImageChange, imageScale, onImageS
       return
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      setError('Choose an image smaller than 5 MB.')
+      setError('Choose an image smaller than 20 MB.')
       event.target.value = ''
       return
     }
@@ -43,7 +43,7 @@ export function CustomizationEditor({ image, onImageChange, imageScale, onImageS
   return (
     <section className="customization-editor" aria-labelledby="customize-heading">
       <h2 id="customize-heading">Make it yours</h2>
-      <label className="editor-label" htmlFor="design-upload">Your design <span>Optional · PNG or JPG, up to 5 MB</span></label>
+      <label className="editor-label" htmlFor="design-upload">Your design <span>Optional · PNG or JPG, up to 20 MB</span></label>
       <input ref={inputRef} id="design-upload" className="file-input" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" onChange={handleFile} />
       {image ? (
         <div className="upload-status"><span>Design added to preview</span><button type="button" onClick={removeImage}><Trash2 size={14} /> Remove</button><button type="button" onClick={() => inputRef.current?.click()}>Replace</button></div>
@@ -60,4 +60,5 @@ export function CustomizationEditor({ image, onImageChange, imageScale, onImageS
     </section>
   )
 }
+
 
