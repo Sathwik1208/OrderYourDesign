@@ -1,0 +1,18 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 760" fill="none">
+  <defs>
+    <linearGradient id="fabric" x1="105" y1="90" x2="610" y2="690" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".28" stop-color="var(--shirt-base,#f6f5f0)"/><stop offset=".7" stop-color="var(--shirt-shadow,#deded8)"/><stop offset="1" stop-color="var(--shirt-base,#f6f5f0)"/></linearGradient>
+    <linearGradient id="sleeve" x1="160" y1="120" x2="540" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="var(--shirt-highlight,#fff)"/><stop offset="1" stop-color="var(--shirt-shadow,#deded8)"/></linearGradient>
+    <linearGradient id="body" x1="240" y1="200" x2="490" y2="700" gradientUnits="userSpaceOnUse"><stop stop-color="var(--shirt-base,#f6f5f0)"/><stop offset=".48" stop-color="var(--shirt-highlight,#fff)"/><stop offset="1" stop-color="var(--shirt-shadow,#deded8)"/></linearGradient>
+    <filter id="soft-shadow" x="20" y="20" width="660" height="735" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="13"/></filter>
+  </defs>
+  <path d="M151 155 231 105c26 26 52 39 119 39s93-13 119-39l80 50 95 47-48 153-84-29v336H188V326l-84 29-48-153 95-47Z" fill="#20211f" opacity=".12" filter="url(#soft-shadow)" transform="translate(0 10)"/>
+  <path d="m153 151 78-48c27 27 53 41 119 41s92-14 119-41l78 48 93 48-47 149-83-27v337H190V321l-83 27-47-149 93-48Z" fill="url(#fabric)" stroke="var(--shirt-stroke,#d7d7d1)" stroke-width="2" stroke-linejoin="round"/>
+  <path d="m231 103 46-20c13 34 38 53 73 53s60-19 73-53l46 20c-27 27-53 41-119 41s-92-14-119-41Z" fill="var(--shirt-shadow,#deded8)"/>
+  <path d="M279 83c12 29 37 46 71 46s59-17 71-46" stroke="var(--shirt-stroke,#d7d7d1)" stroke-width="5" stroke-linecap="round"/>
+  <path d="M286 84c9 19 29 30 64 30s55-11 64-30" stroke="var(--shirt-highlight,#fff)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M189 322v335m322-335v335M193 649c93 10 220 10 314 0" stroke="var(--shirt-stroke,#d7d7d1)" stroke-width="2" opacity=".72"/>
+  <path d="m66 195 45 143 80-22-31-145m474 24-45 143-80-22 31-145" fill="url(#sleeve)" opacity=".86"/>
+  <path d="m68 191 40 130m523-130-40 130M190 323l24 20m296-20-24 20" stroke="var(--shirt-shadow,#deded8)" stroke-width="3" opacity=".7"/>
+  <path d="M228 163c-18 93-22 251-8 459m253-459c18 93 22 251 8 459" stroke="var(--shirt-highlight,#fff)" stroke-width="9" opacity=".32"/>
+  <path d="M202 649c95 9 201 9 296 0" stroke="var(--shirt-highlight,#fff)" stroke-width="4"/>
+</svg>

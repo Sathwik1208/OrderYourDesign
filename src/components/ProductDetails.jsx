@@ -5,27 +5,54 @@ import { CustomizationEditor } from './CustomizationEditor.jsx'
 import { ProductOptions } from './ProductOptions.jsx'
 import { ProductPreview } from './ProductPreview.jsx'
 
+const defaultPosition = { x: 50, y: 47 }
+const defaultTextPosition = { x: 50, y: 61 }
+
 export function ProductDetails({ product, onBack, onAddToCart }) {
   const [size, setSize] = useState('')
-  const [colour, setColour] = useState('')
+  const [colour, setColour] = useState('White')
   const [quantity, setQuantity] = useState(1)
   const [image, setImage] = useState('')
+  const [imagePosition, setImagePosition] = useState(defaultPosition)
+  const [imageScale, setImageScale] = useState(34)
   const [text, setText] = useState('')
+  const [textPosition, setTextPosition] = useState(defaultTextPosition)
   const [fontSize, setFontSize] = useState(18)
   const [textColor, setTextColor] = useState('#20211f')
+  const [fontFamily, setFontFamily] = useState('font-clean')
   const [errors, setErrors] = useState({})
   const [notice, setNotice] = useState('')
+
+  function resetDesign() {
+    setImagePosition(defaultPosition)
+    setImageScale(34)
+    setTextPosition(defaultTextPosition)
+    setFontSize(18)
+    setTextColor('#20211f')
+    setFontFamily('font-clean')
+  }
+
+  function clearCustomization() {
+    setImage('')
+    setText('')
+    resetDesign()
+  }
 
   function addItem() {
     const nextErrors = {}
     if (!size) nextErrors.size = 'Please select a size.'
     if (!colour) nextErrors.colour = 'Please select a colour.'
-    if (Object.keys(nextErrors).length) {
-      setErrors(nextErrors)
-      setNotice('')
-      return
+    if (Object.keys(nextErrors).length) { setErrors(nextErrors); setNotice(''); return }
+    const item = {
+      productId: product.slug,
+      name: product.name,
+      unitPrice: product.price,
+      size,
+      colour,
+      quantity,
+      customization: { image, imagePosition, imageScale, text, textPosition, fontSize, textColor, fontFamily },
+      addedAt: new Date().toISOString(),
     }
-    const item = { productId: product.slug, name: product.name, unitPrice: product.price, size, colour, quantity, customization: { image, text, fontSize, textColor }, addedAt: new Date().toISOString() }
     const result = onAddToCart(item)
     setErrors(result.ok ? {} : { general: result.message })
     setNotice(result.ok ? `${product.name} added to your cart.` : '')
@@ -36,14 +63,14 @@ export function ProductDetails({ product, onBack, onAddToCart }) {
       <div className="details-inner">
         <button className="back-to-shop" type="button" onClick={onBack}><ArrowLeft size={15} /> Back to shop</button>
         <div className="details-layout">
-          <ProductPreview product={product} image={image} text={text} fontSize={fontSize} textColor={textColor} />
+          <ProductPreview colour={colour} image={image} imagePosition={imagePosition} onImagePositionChange={setImagePosition} imageScale={imageScale} text={text} textPosition={textPosition} onTextPositionChange={setTextPosition} fontSize={fontSize} textColor={textColor} fontFamily={fontFamily} onReset={resetDesign} onClear={clearCustomization} />
           <div className="details-panel">
             <div className="eyebrow"><span className="eyebrow-dot" /> Made for your design</div>
             <h1 id="product-title">{product.name}</h1>
             <p className="details-price">Starting at <strong>₹{product.price}</strong></p>
             <p className="details-description">{product.description}</p>
-            <ProductOptions product={product} size={size} colour={colour} quantity={quantity} onSizeChange={(value) => { setSize(value); setErrors((current) => ({ ...current, size: '' })) }} onColourChange={(value) => { setColour(value); setErrors((current) => ({ ...current, colour: '' })) }} onQuantityChange={setQuantity} errors={errors} />
-            <CustomizationEditor image={image} onImageChange={setImage} text={text} onTextChange={setText} fontSize={fontSize} onFontSizeChange={setFontSize} textColor={textColor} onTextColorChange={setTextColor} />
+            <ProductOptions product={product} size={size} colour={colour} quantity={quantity} onSizeChange={(value) => { setSize(value); setErrors((current) => ({ ...current, size: '' })) }} onColourChange={setColour} onQuantityChange={setQuantity} errors={errors} />
+            <CustomizationEditor image={image} onImageChange={setImage} imageScale={imageScale} onImageScaleChange={setImageScale} text={text} onTextChange={setText} fontSize={fontSize} onFontSizeChange={setFontSize} textColor={textColor} onTextColorChange={setTextColor} fontFamily={fontFamily} onFontFamilyChange={setFontFamily} />
             <AddToCart onAdd={addItem} errors={errors} notice={notice} />
           </div>
         </div>
